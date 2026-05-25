@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>D's Klassic Grill — Final Interior</title>
+<style>
+:root{--mustard:#D6A84F;--teal:#1a8a78;--ink:#0e1418;--cream:#F7F1E7;--neon:#00e5ff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;width:100%;overflow:hidden;background:#0c1116;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#fff;}
+#app{position:fixed;inset:0;}canvas{display:block;}
+#topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:11px 15px;z-index:20;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,16,.9),transparent);}
+#brand b{font-size:18px;letter-spacing:.4px;}
+#brand b span{color:var(--mustard);}
+#brand small{font-size:10px;opacity:.62;letter-spacing:1.6px;text-transform:uppercase;display:block;}
+#views{position:fixed;top:58px;left:14px;z-index:20;display:flex;flex-direction:column;gap:5px;}
+.vbtn{pointer-events:auto;cursor:pointer;border:none;border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:bold;color:#fff;background:rgba(18,26,34,.88);border-left:3px solid var(--mustard);backdrop-filter:blur(6px);transition:.15s;text-align:left;min-width:175px;display:flex;align-items:center;gap:7px;}
+.vbtn:hover{background:rgba(38,52,64,.95);transform:translateX(3px);}
+.vbtn.active{background:#0e3d33;border-left-color:var(--cream);}
+#toolbar{position:fixed;bottom:44px;left:14px;z-index:20;display:flex;gap:6px;flex-wrap:wrap;}
+.tbtn{pointer-events:auto;cursor:pointer;border:none;border-radius:8px;padding:6px 10px;font-size:10.5px;font-weight:bold;color:var(--ink);background:var(--mustard);white-space:nowrap;transition:.15s;}
+.tbtn:hover{filter:brightness(1.12);}
+.tbtn.off{background:rgba(18,26,34,.9);color:#fff;border:1px solid rgba(255,255,255,.14);}
+.tbtn.night{background:#0d1620;color:var(--neon);border:1px solid var(--neon);}
+.tbtn.vron{background:#0d0a1e;color:#c57bff;border:1px solid #c57bff;}
+#panelToggle{position:fixed;top:58px;right:14px;z-index:21;pointer-events:auto;cursor:pointer;border:none;border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:bold;color:var(--ink);background:var(--mustard);}
+#panel{position:fixed;top:100px;right:14px;width:295px;max-height:76vh;overflow-y:auto;z-index:20;background:rgba(12,18,24,.97);border-radius:12px;padding:15px 16px;backdrop-filter:blur(10px);border:1px solid rgba(214,168,79,.28);transition:transform .25s,opacity .25s;}
+#panel.hidden{transform:translateX(26px);opacity:0;pointer-events:none;}
+#panel h3{font-size:11px;color:var(--mustard);text-transform:uppercase;letter-spacing:1.1px;margin:11px 0 4px;}
+#panel h3:first-child{margin-top:0;}
+#panel p,#panel li{font-size:11px;line-height:1.55;opacity:.9;}
+#panel ul{margin:3px 0 4px 13px;}#panel li{margin-bottom:2px;}
+#minimap{position:fixed;bottom:44px;right:14px;z-index:20;border-radius:10px;overflow:hidden;border:1px solid rgba(214,168,79,.38);box-shadow:0 2px 18px rgba(0,0,0,.65);}
+#hint{position:fixed;bottom:10px;left:14px;z-index:20;font-size:10.5px;opacity:.52;background:rgba(6,10,14,.68);padding:5px 9px;border-radius:7px;}
+#hint b{color:var(--mustard);}
+#loader{position:fixed;inset:0;z-index:50;background:#0c1116;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;}
+#loader .ring{width:44px;height:44px;border:4px solid rgba(214,168,79,.2);border-top-color:var(--mustard);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#loader p{font-size:12px;opacity:.7;letter-spacing:.5px;}
+/* VR overlay */
+#vr-overlay{display:none;position:fixed;inset:0;z-index:25;pointer-events:none;}
+#vr-overlay.active{display:block;}
+#joystick-zone{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);width:150px;height:150px;pointer-events:auto;}
+#joystick-base{width:100%;height:100%;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);position:relative;display:flex;align-items:center;justify-content:center;}
+#joystick-knob{width:52px;height:52px;border-radius:50%;background:rgba(214,168,79,.72);position:absolute;pointer-events:none;}
+#vr-msg{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:rgba(255,255,255,.5);background:rgba(0,0,0,.5);padding:7px 13px;border-radius:8px;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loader"><div class="ring"></div><p>Building D's Klassic Grill…</p></div>
+<div id="topbar">
+  <div id="brand"><b>D'<span>s</span> KLASSIC GRILL</b><small>3D Interior · Birmingham · Final</small></div>
+</div>
+<div id="views"></div>
+<div id="toolbar">
+  <button class="tbtn off" id="labelBtn">🏷 Labels</button>
+  <button class="tbtn off" id="nightBtn">🌙 Night</button>
+  <button class="tbtn off" id="musicBtn">🎵 Ambience</button>
+  <button class="tbtn off" id="vrBtn">🥽 VR Walk</button>
+</div>
+<button id="panelToggle">Notes</button>
+<div id="panel">
+  <h3>Layout</h3>
+  <p>Original 7.2 × 13m floor plan. Cube bar island on the <b>right side</b>, resting near the service door. Open centre walkway. Seating on both walls.</p>
+  <h3>Design upgrades</h3>
+  <ul>
+    <li>Teal velvet banquettes + Art Deco gold leaf panels</li>
+    <li>D's Klassic Grill cube bar — dark fluted front, illuminated serif logo, animated LED display, lit bottle wall, pendant lights, trailing plants</li>
+    <li>Walnut slat DJ feature wall</li>
+    <li>White marble table tops</li>
+  </ul>
+  <h3>Features</h3>
+  <ul>
+    <li>🌙 Night / Day toggle</li>
+    <li>🎵 Ambient music (Web Audio)</li>
+    <li>🗺 Live floorplan minimap</li>
+    <li>🥽 VR gyroscope mode (phone)</li>
+    <li>📺 Animated TV screens</li>
+  </ul>
+  <h3>Controls</h3>
+  <p><b>Drag</b> orbit · <b>Scroll</b> zoom · <b>Right-drag</b> pan · <b>W/A/S/D</b> walk</p>
+</div>
+<div id="minimap"><canvas id="minimapCanvas" width="188" height="128"></canvas></div>
+<div id="vr-overlay">
+  <div id="vr-msg">Tilt phone to look around</div>
+  <div id="joystick-zone"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
+</div>
+<div id="hint"><b>Drag</b> orbit · <b>Scroll</b> zoom · <b>WASD</b> walk</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+/* ================================================================
+   D's Klassic Grill — Final 3D Interior
+   Original room: 7.2 × 13 × 2.85m
+   Bar = right-side CUBE ISLAND resting near service door
+   Z=0 rear · Z=13 front entrance
+   ================================================================ */
+const RW=7.2, RD=13.0, RH=2.85;
+const KZ=2.70;
+const IX0=3.80,IX1=6.65,IZ0=3.35,IZ1=6.25;
+const CW=0.58,BARH=1.06,GAP=0.80;
+
+let scene,camera,renderer,clock;
+let camPos=new THREE.Vector3(),camTarget=new THREE.Vector3();
+let labelGroup,anim=null;
+const keys={};let drag=null;
+let ambLight,hemiLight,dirLight,frontLight,isNightMode=false;
+const nightAccents=[];
+let audioCtx=null,masterGain=null,musicPlaying=false,musicNodes=[];
+const TV_W=512,TV_H=288;
+const tvCanvases=[],tvCtxs=[],tvTextures=[];
+let barLEDCanvas,barLEDCtx,barLEDTex;
+let mmCtx;
+let vrActive=false,gyroAlpha=0,gyroBeta=90,gyroGamma=0,vrBase=null;
+let joystickActive=false,joyDX=0,joyDY=0;
+
+/* ═══ CANVAS HELPER ═══ */
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h||w;return c;}
+
+/* ═══════════ TEXTURES ═══════════ */
+function texWall(){
+  const c=cv(1024),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1024,1024);
+  g.addColorStop(0,'#F0EAE0');g.addColorStop(.5,'#EBE4D8');g.addColorStop(1,'#E6DFD0');
+  x.fillStyle=g;x.fillRect(0,0,1024,1024);
+  for(let i=0;i<5500;i++){
+    x.fillStyle=`rgba(${Math.random()>0.5?195:252},${Math.random()>0.5?188:240},${Math.random()>0.5?168:226},${.014+Math.random()*.024})`;
+    x.fillRect(Math.random()*1024,Math.random()*1024,1+Math.random()*3,1+Math.random()*3);
+  }
+  for(let i=0;i<6;i++){
+    x.strokeStyle='rgba(165,152,135,.045)';x.lineWidth=.7;x.beginPath();
+    const y0=Math.random()*1024;x.moveTo(0,y0);
+    x.bezierCurveTo(280,y0-20+Math.random()*40,600,y0-20+Math.random()*40,1024,y0+Math.random()*26-13);
+    x.stroke();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,1.4);t.encoding=THREE.sRGBEncoding;return t;
+}
+function texFloor(){
+  const c=cv(1024),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1024,1024);
+  g.addColorStop(0,'#7e8490');g.addColorStop(.5,'#868c98');g.addColorStop(1,'#7a8088');
+  x.fillStyle=g;x.fillRect(0,0,1024,1024);
+  const sh=x.createRadialGradient(512,200,0,512,512,760);
+  sh.addColorStop(0,'rgba(255,255,255,.18)');sh.addColorStop(1,'rgba(0,0,0,.15)');
+  x.fillStyle=sh;x.fillRect(0,0,1024,1024);
+  for(let i=0;i<65;i++){
+    x.strokeStyle=`rgba(255,255,255,${.03+Math.random()*.13})`;x.lineWidth=.4+Math.random()*2.4;
+    x.beginPath();const y=Math.random()*1024;x.moveTo(-20,y);
+    x.bezierCurveTo(230,y-45+Math.random()*90,580,y-75+Math.random()*150,1044,y-15+Math.random()*75);x.stroke();
+  }
+  x.strokeStyle='rgba(32,32,38,.52)';x.lineWidth=4;
+  for(let i=0;i<=1024;i+=256){x.beginPath();x.moveTo(i,0);x.lineTo(i,1024);x.stroke();}
+  for(let j=0;j<=1024;j+=256){x.beginPath();x.moveTo(0,j);x.lineTo(1024,j);x.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,7);t.encoding=THREE.sRGBEncoding;return t;
+}
+function texTealVelvet(){
+  const c=cv(512),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,512,512);
+  g.addColorStop(0,'#177a6c');g.addColorStop(.45,'#1e9282');g.addColorStop(1,'#136258');
+  x.fillStyle=g;x.fillRect(0,0,512,512);
+  for(let i=0;i<3800;i++){
+    x.fillStyle=`rgba(255,255,255,${Math.random()*.052})`;
+    x.fillRect(Math.random()*512,Math.random()*512,.8,1.8+Math.random()*3.5);
+  }
+  const sh=x.createLinearGradient(0,0,512,0);
+  sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.5,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.1)');
+  x.fillStyle=sh;x.fillRect(0,0,512,512);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);t.encoding=THREE.sRGBEncoding;return t;
+}
+function texWhiteMarble(){
+  const c=cv(512),x=c.getContext('2d');
+  x.fillStyle='#f0eeeb';x.fillRect(0,0,512,512);
+  for(let i=0;i<38;i++){
+    x.strokeStyle=`rgba(172,166,158,${.07+Math.random()*.17})`;x.lineWidth=.4+Math.random()*2;
+    x.beginPath();const y=Math.random()*512;x.moveTo(-10,y);
+    x.bezierCurveTo(140,y-18+Math.random()*36,340,y-28+Math.random()*56,522,y+Math.random()*18-9);x.stroke();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+function texDarkFluted(){
+  const c=cv(1024,512),x=c.getContext('2d');
+  x.fillStyle='#0d0d0d';x.fillRect(0,0,1024,512);
+  for(let i=0;i<70;i++){
+    const px=i*14.6;
+    const g=x.createLinearGradient(px,0,px+14.6,0);
+    g.addColorStop(0,'rgba(0,0,0,.0)');g.addColorStop(.3,'rgba(255,255,255,.055)');
+    g.addColorStop(.62,'rgba(255,255,255,.085)');g.addColorStop(1,'rgba(0,0,0,.22)');
+    x.fillStyle=g;x.fillRect(px,0,14.6,512);
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+// D's Klassic Grill illuminated logo — based on the reference photo
+function texBarLogo(){
+  const c=cv(1024,420),x=c.getContext('2d');
+  x.fillStyle='#0a0a0a';x.fillRect(0,0,1024,420);
+  // Subtle fluting on logo panel
+  for(let i=0;i<70;i++){
+    const px=i*14.6;x.fillStyle=i%2?'rgba(255,255,255,.022)':'rgba(0,0,0,.18)';
+    x.fillRect(px,0,7.3,420);
+  }
+  // Warm halo backlight
+  const halo=x.createRadialGradient(512,190,0,512,190,260);
+  halo.addColorStop(0,'rgba(255,242,210,.28)');halo.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=halo;x.fillRect(0,0,1024,420);
+  x.textAlign='center';x.textBaseline='middle';
+  // "D's" — elegant warm white serif
+  x.fillStyle='#f5f0e6';x.shadowColor='rgba(255,240,195,.6)';x.shadowBlur=30;
+  x.font='bold 200px Georgia,"Times New Roman",serif';
+  x.fillText("D's",512,170);
+  // Thin separator
+  x.shadowBlur=0;x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1.5;
+  x.beginPath();x.moveTo(280,264);x.lineTo(744,264);x.stroke();
+  // "KLASSIC GRILL"
+  x.shadowColor='rgba(255,240,195,.18)';x.shadowBlur=8;
+  x.fillStyle='#c8c8c8';x.font='300 54px "Trebuchet MS",Arial,sans-serif';
+  x.fillText('KLASSIC  GRILL',512,326);
+  x.shadowBlur=0;
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+// Walnut wood for DJ wall slats
+function texWalnut(){
+  const c=cv(512),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,512,0);
+  g.addColorStop(0,'#6e4020');g.addColorStop(.35,'#8c5430');g.addColorStop(.7,'#7a4a22');g.addColorStop(1,'#6a3e1c');
+  x.fillStyle=g;x.fillRect(0,0,512,512);
+  for(let i=0;i<300;i++){
+    x.strokeStyle=`rgba(0,0,0,${Math.random()*.14})`;x.lineWidth=.5+Math.random()*2;
+    x.beginPath();const y=Math.random()*512;x.moveTo(0,y);
+    x.bezierCurveTo(128,y+6,256,y-6,512,y+4);x.stroke();
+  }
+  const sh=x.createLinearGradient(0,0,512,0);
+  sh.addColorStop(0,'rgba(255,190,100,.1)');sh.addColorStop(.5,'rgba(255,190,100,.04)');sh.addColorStop(1,'rgba(0,0,0,.14)');
+  x.fillStyle=sh;x.fillRect(0,0,512,512);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+/* Rich emerald-green with gold fluting shimmer — bar carcass */
+function texEmeraldPanel(){
+  const c=cv(1024,512),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1024,512);
+  g.addColorStop(0,'#0a4d30');g.addColorStop(.35,'#0e6040');g.addColorStop(.7,'#0c5235');g.addColorStop(1,'#08401e');
+  x.fillStyle=g;x.fillRect(0,0,1024,512);
+  for(let i=0;i<70;i++){
+    const px=i*14.6;
+    const gf=x.createLinearGradient(px,0,px+14.6,0);
+    gf.addColorStop(0,'rgba(0,0,0,0)');gf.addColorStop(.3,'rgba(214,168,79,.15)');
+    gf.addColorStop(.62,'rgba(214,168,79,.22)');gf.addColorStop(1,'rgba(0,0,0,.08)');
+    x.fillStyle=gf;x.fillRect(px,0,14.6,512);
+  }
+  const shine=x.createLinearGradient(0,0,0,512);
+  shine.addColorStop(0,'rgba(255,255,255,.07)');shine.addColorStop(.5,'rgba(0,0,0,0)');shine.addColorStop(1,'rgba(0,0,0,.1)');
+  x.fillStyle=shine;x.fillRect(0,0,1024,512);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+/* Art Deco diamond-grid for DJ full feature wall */
+function texDJFeatureWall(){
+  const c=cv(1024,1024),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1024,1024);
+  g.addColorStop(0,'#04090f');g.addColorStop(.45,'#070e1e');g.addColorStop(1,'#030609');
+  x.fillStyle=g;x.fillRect(0,0,1024,1024);
+  const sq=96;
+  for(let row=-1;row<12;row++)for(let col=-1;col<12;col++){
+    const cx2=col*sq+sq/2,cy2=row*sq+sq/2;
+    x.strokeStyle='rgba(214,168,79,.25)';x.lineWidth=1.5;
+    x.beginPath();x.moveTo(cx2,cy2-sq*.4);x.lineTo(cx2+sq*.4,cy2);x.lineTo(cx2,cy2+sq*.4);x.lineTo(cx2-sq*.4,cy2);x.closePath();x.stroke();
+    x.strokeStyle='rgba(214,168,79,.1)';x.lineWidth=.8;
+    x.beginPath();x.moveTo(cx2,cy2-sq*.22);x.lineTo(cx2+sq*.22,cy2);x.lineTo(cx2,cy2+sq*.22);x.lineTo(cx2-sq*.22,cy2);x.closePath();x.stroke();
+  }
+  const halo=x.createRadialGradient(512,512,0,512,512,430);
+  halo.addColorStop(0,'rgba(214,168,79,.1)');halo.addColorStop(.6,'rgba(26,138,120,.05)');halo.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=halo;x.fillRect(0,0,1024,1024);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.encoding=THREE.sRGBEncoding;return t;
+}
+function texDarkWood(){
+  const c=cv(512),x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,512,0);
+  g.addColorStop(0,'#200e06');g.addColorStop(.5,'#301808');g.addColorStop(1,'#1c0c06');
+  x.fillStyle=g;x.fillRect(0,0,512,512);
+  for(let i=0;i<340;i++){
+    x.strokeStyle=`rgba(0,0,0,${Math.random()*.17})`;x.lineWidth=.5+Math.random()*2;
+    x.beginPath();const y=Math.random()*512;x.moveTo(0,y);x.bezierCurveTo(128,y+7,256,y-7,512,y+4);x.stroke();
+  }
+  for(let p=0;p<512;p+=128){x.strokeStyle='rgba(0,0,0,.38)';x.lineWidth=2;x.beginPath();x.moveTo(0,p);x.lineTo(512,p);x.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+function texHex(){
+  const c=cv(512),x=c.getContext('2d');
+  x.fillStyle='#1e1e1e';x.fillRect(0,0,512,512);
+  x.strokeStyle='rgba(255,182,78,.3)';x.lineWidth=2.5;
+  const r=32,h=Math.sqrt(3)*r;
+  for(let row=-1;row<12;row++)for(let col=-1;col<10;col++){
+    const cx=col*1.5*r+((row%2)*.75*r),cy=row*h/2+18;
+    x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}
+    x.closePath();x.stroke();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);t.encoding=THREE.sRGBEncoding;return t;
+}
+function texAnkara(){
+  const c=cv(512),x=c.getContext('2d');
+  x.fillStyle='#0E7A57';x.fillRect(0,0,512,512);
+  const cols=['#C8502B','#E2A11B','#F4E7CC','#B23A6E','#13202b'];
+  const T=128;
+  for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++){
+    const cx2=gx*T+T/2,cy2=gy*T+T/2;
+    for(let r=58;r>4;r-=11){
+      x.strokeStyle=cols[(r/11|0)%cols.length];x.lineWidth=5;
+      x.beginPath();x.moveTo(cx2,cy2-r);x.lineTo(cx2+r,cy2);x.lineTo(cx2,cy2+r);x.lineTo(cx2-r,cy2);x.closePath();x.stroke();
+    }
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+function texLabel(txt,accent){
+  const c=cv(560,128),x=c.getContext('2d');
+  x.fillStyle='rgba(8,12,18,.92)';
+  x.beginPath();if(x.roundRect)x.roundRect(5,26,550,74,14);else x.rect(5,26,550,74);x.fill();
+  x.strokeStyle=accent||'#D6A84F';x.lineWidth=3;
+  x.beginPath();if(x.roundRect)x.roundRect(5,26,550,74,14);else x.rect(5,26,550,74);x.stroke();
+  x.fillStyle='#fff';x.font='bold 44px Trebuchet MS,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,280,65);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+
+/* ═══ Animated bar LED strip ═══ */
+function createBarLED(){
+  barLEDCanvas=cv(1920,280);barLEDCtx=barLEDCanvas.getContext('2d');
+  barLEDTex=new THREE.CanvasTexture(barLEDCanvas);barLEDTex.encoding=THREE.sRGBEncoding;
+}
+function drawBarLED(t){
+  const w=1920,h=280,ctx=barLEDCtx;
+  ctx.fillStyle='#050505';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(w/3,0);ctx.lineTo(w/3,h);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(2*w/3,0);ctx.lineTo(2*w/3,h);ctx.stroke();
+  // Panel A — Cocktail
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#00d4ff';ctx.shadowColor='#00d4ff';ctx.shadowBlur=12;
+  ctx.font=`bold ${h*.14}px Trebuchet MS,sans-serif`;ctx.fillText('COCKTAIL OF THE DAY',w/6,h*.2);
+  ctx.shadowBlur=0;ctx.fillStyle='#ffcc44';ctx.font=`bold ${h*.2}px Trebuchet MS,sans-serif`;ctx.fillText('TROPICAL BREEZE',w/6,h*.5);
+  ctx.fillStyle='rgba(255,255,255,.68)';ctx.font=`${h*.12}px Trebuchet MS,sans-serif`;ctx.fillText('Rum · Mango · Pineapple · Lime  —  £12',w/6,h*.76);
+  // Panel B — Chef's Special
+  const pulse=.88+Math.sin(t*2.5)*.12;
+  ctx.fillStyle=`rgba(20,14,8,${pulse})`;ctx.fillRect(w/3+2,1,w/3-4,h-2);
+  ctx.fillStyle='#fff';ctx.shadowColor='rgba(255,255,255,.28)';ctx.shadowBlur=18;
+  ctx.font=`bold ${h*.16}px Trebuchet MS,sans-serif`;ctx.fillText("CHEF'S",w/2,h*.27);
+  ctx.fillStyle='#f5c840';ctx.font=`bold ${h*.28}px Georgia,serif`;ctx.fillText('SPECIAL',w/2,h*.58);
+  ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=`${h*.11}px Trebuchet MS,sans-serif`;ctx.fillText('GRILLED LAMB CHOPS · JERK CHICKEN · SUYA',w/2,h*.84);
+  // Panel C — Happy Hour
+  ctx.fillStyle='#ff35d5';ctx.shadowColor='#ff35d5';ctx.shadowBlur=14;
+  ctx.font=`bold ${h*.14}px Trebuchet MS,sans-serif`;ctx.fillText('HAPPY HOUR',5*w/6,h*.18);
+  ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`bold ${h*.26}px Trebuchet MS,sans-serif`;ctx.fillText('5PM – 8PM',5*w/6,h*.46);
+  ctx.fillStyle='#ffcc44';ctx.font=`bold ${h*.18}px Trebuchet MS,sans-serif`;ctx.fillText('20% OFF',5*w/6,h*.72);
+  ctx.fillStyle='rgba(255,255,255,.65)';ctx.font=`${h*.11}px Trebuchet MS,sans-serif`;ctx.fillText('SIGNATURE COCKTAILS',5*w/6,h*.88);
+  barLEDTex.needsUpdate=true;
+}
+
+/* ═══ Animated TV textures ═══ */
+function createTVTextures(){
+  for(let i=0;i<2;i++){
+    const c=cv(TV_W,TV_H);tvCanvases.push(c);tvCtxs.push(c.getContext('2d'));
+    const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tvTextures.push(tex);
+  }
+}
+function drawTV(idx,t){
+  const ctx=tvCtxs[idx],w=TV_W,h=TV_H,phase=Math.floor(t/8)%4;
+  ctx.fillStyle='#080808';ctx.fillRect(0,0,w,h);
+  if(idx===0){
+    if(phase===0||phase===2){
+      ctx.fillStyle='#060e18';ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle='#00d4ff';ctx.shadowColor='#00d4ff';ctx.shadowBlur=9;ctx.lineWidth=3;ctx.strokeRect(6,6,w-12,h-12);ctx.shadowBlur=0;
+      ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font=`bold ${h*.11}px Trebuchet MS,sans-serif`;ctx.fillText("TODAY'S SPECIAL",w/2,h*.16);
+      ctx.fillStyle='#f5c840';ctx.font=`bold ${h*.14}px Trebuchet MS,sans-serif`;ctx.fillText('GRILLED LAMB CHOPS',w/2,h*.35);
+      ctx.fillStyle='rgba(255,255,255,.7)';ctx.font=`${h*.09}px Trebuchet MS,sans-serif`;ctx.fillText('Mint jelly · Roasted veg · Rosemary potatoes',w/2,h*.49);
+      ctx.fillStyle='#00d4ff';ctx.font=`bold ${h*.1}px Trebuchet MS,sans-serif`;ctx.fillText('SIGNATURE COCKTAIL',w/2,h*.65);
+      ctx.fillStyle='#ff9920';ctx.font=`bold ${h*.1}px Trebuchet MS,sans-serif`;ctx.fillText('MANGO BREEZE  —  £12',w/2,h*.79);
+      ctx.fillStyle='rgba(255,255,255,.38)';ctx.font=`${h*.07}px Trebuchet MS,sans-serif`;ctx.fillText('GOOD FOOD · GOOD DRINKS · GOOD VIBES',w/2,h*.92);
+    }else{
+      const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0a0014');g.addColorStop(1,'#0e000e');
+      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+      ctx.textAlign='center';ctx.fillStyle='#d97cff';ctx.shadowColor='#d97cff';ctx.shadowBlur=16;
+      ctx.font=`bold ${h*.14}px Trebuchet MS,sans-serif`;ctx.fillText('EVENTS THIS WEEK',w/2,h*.18);ctx.shadowBlur=0;
+      [['FRI','AFROBEATS NIGHT',h*.35],['SAT','LIVE HIGHLIFE BAND',h*.54],['SUN','FAMILY BRUNCH',h*.73]].forEach(([d,e,y])=>{
+        ctx.fillStyle='rgba(217,124,255,.13)';ctx.fillRect(w*.05,y-h*.08,w*.9,h*.14);
+        ctx.fillStyle='#ffcc44';ctx.font=`bold ${h*.09}px Trebuchet MS,sans-serif`;ctx.textAlign='left';ctx.fillText(d,w*.09,y);
+        ctx.fillStyle='#fff';ctx.font=`${h*.09}px Trebuchet MS,sans-serif`;ctx.textAlign='right';ctx.fillText(e,w*.95,y);
+      });
+      ctx.textAlign='center';ctx.fillStyle='#d97cff';ctx.font=`${h*.07}px Trebuchet MS,sans-serif`;ctx.fillText('BOOK: 0121 XXX XXXX',w/2,h*.89);
+    }
+  }else{
+    const gr=ctx.createRadialGradient(w/2,h*.4,0,w/2,h*.4,w*.48);
+    gr.addColorStop(0,`rgba(170,90,44,${.18+Math.sin(t*1.5)*.08})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle='#040008';ctx.fillRect(0,0,w,h);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(155,75,255,.55)';ctx.lineWidth=2;ctx.beginPath();
+    for(let px=0;px<w;px+=2){const wave=Math.sin(px*.05+t*4)*Math.sin(px*.02+t*1.5)*.5;if(px===0)ctx.moveTo(px,h*.5+wave*h*.24);else ctx.lineTo(px,h*.5+wave*h*.24);}
+    ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#E2A11B';ctx.shadowColor='#E2A11B';ctx.shadowBlur=22;
+    ctx.font=`bold ${h*.26}px Georgia,serif`;ctx.fillText("D's",w/2,h*.35);
+    ctx.shadowBlur=6;ctx.fillStyle='#F4E7CC';ctx.font=`bold ${h*.14}px Trebuchet MS,sans-serif`;ctx.fillText('KLASSIC GRILL',w/2,h*.6);
+    ctx.shadowBlur=0;ctx.fillStyle='rgba(214,168,79,.55)';ctx.font=`${h*.07}px Trebuchet MS,sans-serif`;ctx.fillText('AFRO FUSION · HIGHLIFE · R&B',w/2,h*.76);
+    for(let b=0;b<16;b++){
+      const bh=(.28+Math.sin(t*4+b*.9)*.52+Math.sin(t*2.1+b)*.2)*h*.17;
+      ctx.fillStyle=`hsl(${270+b*6},68%,62%)`;ctx.fillRect(w*.07+b*(w*.054),h*.9-bh,w*.042,bh);
+    }
+  }
+  tvTextures[idx].needsUpdate=true;
+}
+
+/* ═══════════ MATERIALS ═══════════ */
+let M={};
+function buildMaterials(){
+  M.wall    =new THREE.MeshStandardMaterial({map:texWall(),roughness:.85});
+  M.floor   =new THREE.MeshStandardMaterial({map:texFloor(),roughness:.28,metalness:.06});
+  M.ceil    =new THREE.MeshStandardMaterial({color:0xEEE9DF,roughness:.9});
+  M.teal    =new THREE.MeshStandardMaterial({map:texTealVelvet(),roughness:.68});
+  M.tealV   =new THREE.MeshStandardMaterial({map:texTealVelvet(),roughness:.55});
+  M.marble  =new THREE.MeshStandardMaterial({map:texWhiteMarble(),roughness:.2,metalness:.04});
+  M.brass   =new THREE.MeshStandardMaterial({color:0xd9a441,roughness:.22,metalness:.96});
+  M.gold    =new THREE.MeshStandardMaterial({color:0xc49230,roughness:.16,metalness:.98,emissive:0x7a4e00,emissiveIntensity:.14});
+  M.steel   =new THREE.MeshStandardMaterial({color:0xb2b7bc,roughness:.3,metalness:.9});
+  M.ink     =new THREE.MeshStandardMaterial({color:0x0d1318,roughness:.62});
+  M.darkBar =new THREE.MeshStandardMaterial({map:texDarkFluted(),roughness:.18,metalness:.55});
+  M.barLogo =new THREE.MeshStandardMaterial({map:texBarLogo(),emissive:0xffffff,emissiveMap:texBarLogo(),emissiveIntensity:.88,roughness:.3});
+  M.walnut  =new THREE.MeshStandardMaterial({map:texWalnut(),roughness:.62});
+  M.darkWood=new THREE.MeshStandardMaterial({map:texDarkWood(),roughness:.68});
+  M.emeraldBar=new THREE.MeshStandardMaterial({map:texEmeraldPanel(),roughness:.14,metalness:.58});
+  M.djWallFeat=new THREE.MeshStandardMaterial({map:texDJFeatureWall(),roughness:.82});
+  M.hex     =new THREE.MeshStandardMaterial({map:texHex(),roughness:.7});
+  M.ankara  =new THREE.MeshStandardMaterial({map:texAnkara(),roughness:.82});
+  M.glass   =new THREE.MeshStandardMaterial({color:0xbee4e1,roughness:.05,transparent:true,opacity:.22});
+  M.cream   =new THREE.MeshStandardMaterial({color:0xF2EBE0,roughness:.85});
+  M.green   =new THREE.MeshStandardMaterial({color:0x2d7836,roughness:.72});
+  M.greenD  =new THREE.MeshStandardMaterial({color:0x1d5226,roughness:.7});
+  M.greenV  =new THREE.MeshStandardMaterial({color:0x1d6022,roughness:.7,emissive:0x061606,emissiveIntensity:.3});
+  M.glow    =new THREE.MeshStandardMaterial({color:0xfff0ce,emissive:0xffce82,emissiveIntensity:1.1,roughness:.5});
+  M.warmLED =new THREE.MeshStandardMaterial({color:0xffb860,emissive:0xff8820,emissiveIntensity:1.7,roughness:.35});
+  M.panelLt =new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff1d4,emissiveIntensity:.88});
+  M.rattan  =new THREE.MeshStandardMaterial({color:0xc49a56,roughness:.8,emissive:0x362810,emissiveIntensity:.42});
+  M.skin    =new THREE.MeshStandardMaterial({color:0x8d5a36,roughness:.8});
+  M.apron   =new THREE.MeshStandardMaterial({color:0x0E7A57,roughness:.7});
+  M.trouser =new THREE.MeshStandardMaterial({color:0x1a2230,roughness:.8});
+  M.sky     =new THREE.MeshBasicMaterial({color:0xaac8d5});
+  M.blackGl =new THREE.MeshStandardMaterial({color:0x070707,roughness:.1,metalness:.65});
+  M.spark   =new THREE.MeshStandardMaterial({color:0xff7820,emissive:0xff5200,emissiveIntensity:1.4,roughness:.38});
+  createTVTextures();createBarLED();
+  M.tvA=new THREE.MeshStandardMaterial({map:tvTextures[0],emissive:0xffffff,emissiveMap:tvTextures[0],emissiveIntensity:1.0,roughness:.2});
+  M.tvB=new THREE.MeshStandardMaterial({map:tvTextures[1],emissive:0xffffff,emissiveMap:tvTextures[1],emissiveIntensity:1.0,roughness:.2});
+  M.barLED=new THREE.MeshStandardMaterial({map:barLEDTex,emissive:0xffffff,emissiveMap:barLEDTex,emissiveIntensity:1.05,roughness:.18});
+}
+
+/* ═══ HELPERS ═══ */
+function box(w,h,d,mat,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m;}
+function cyl(rt,rb,h,mat,x,y,z,p,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||20),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m;}
+function lbl(txt,x,y,z,ac){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texLabel(txt,ac),depthTest:true,transparent:true}));s.position.set(x,y,z);s.scale.set(1.65,.38,1);labelGroup.add(s);}
+
+/* ═══════════════════════════════════════════
+   SHELL  — original 7.2 × 13 × 2.85m
+   ═══════════════════════════════════════════ */
+function buildShell(){
+  box(RW,.1,RD,M.floor,RW/2,-.05,RD/2);
+  box(RW,.1,RD,M.ceil,RW/2,RH+.05,RD/2);
+  // ceiling light panels
+  [[1.6,4.2],[4.8,4.2],[1.6,7.5],[4.8,7.5],[5.8,10.8]].forEach(p=>box(1.5,.06,.9,M.panelLt,p[0],RH-.02,p[1]));
+  // cream plaster walls
+  box(RW,RH,.16,M.wall,RW/2,RH/2,-.08);
+  box(.16,RH,RD,M.wall,-.08,RH/2,RD/2);
+  box(.16,RH,RD,M.wall,RW+.08,RH/2,RD/2);
+  box(RW,RH,.16,M.wall,RW/2,RH/2,RD+.08);
+  // entrance glazing right-aligned
+  box(4.35,1.9,.06,M.glass,4.85,1.05,RD+.05);
+  box(1.02,2.05,.09,M.darkWood,6.25,1.03,RD-.02);
+  box(.80,1.72,.05,M.glass,6.25,1.08,RD-.08);
+  cyl(.02,.02,.34,M.brass,5.88,1.0,RD-.12);
+  // brass dado rails
+  box(RW,.035,.05,M.brass,RW/2,1.02,-.005);
+  box(.05,.035,RD,M.brass,.02,1.02,RD/2);
+  box(.05,.035,RD,M.brass,RW-.02,1.02,RD/2);
+  box(RW+3,RH+2,.1,M.sky,RW/2,RH/2,RD+.7);
+}
+
+/* ═══════════════════════════════════════════
+   BACK OF HOUSE — kitchen + service door
+   ═══════════════════════════════════════════ */
+function buildBackOfHouse(){
+  box(RW,RH,.14,M.wall,RW/2,RH/2,KZ);
+  box(1.85,.86,.16,M.steel,5.35,1.18,KZ+.06);
+  box(1.98,.07,.18,M.brass,5.35,1.66,KZ+.10);
+  box(1.98,.07,.18,M.brass,5.35,.74,KZ+.10);
+  box(1.65,.05,.56,M.steel,5.35,.93,KZ-.32);
+  box(.82,2.02,.08,M.darkWood,6.72,1.01,2.08);
+  cyl(.018,.018,.22,M.brass,6.66,1.02,1.83);
+  box(.65,.14,.025,M.brass,6.66,2.22,2.08);
+  box(.14,RH,1.35,M.wall,5.95,RH/2,1.95);
+  box(1.25,RH,.14,M.wall,6.55,RH/2,1.28);
+  box(.42,.68,.28,M.cream,6.55,.34,2.42);
+  cyl(.16,.16,.32,M.cream,6.50,.16,1.68,null,16);
+  box(2.8,.85,.7,M.steel,4.35,.43,.55);
+  box(.8,1.45,.55,M.steel,5.95,.72,.55);
+  const kl=new THREE.PointLight(0xfff1d0,.6,8);kl.position.set(5.1,2.2,1.2);scene.add(kl);
+  const logoMat=new THREE.MeshStandardMaterial({map:texBarLogo(),emissive:0xffffff,emissiveMap:texBarLogo(),emissiveIntensity:.88,roughness:.3});
+  const logo=new THREE.Mesh(new THREE.BoxGeometry(2.1,.6,.05),logoMat);
+  logo.position.set(5.35,2.42,KZ+.16);scene.add(logo);
+  const ll=new THREE.PointLight(0xffd98a,.5,4);ll.position.set(5.35,2.25,KZ+.65);scene.add(ll);
+}
+
+/* ═══════════════════════════════════════════
+   BAR — right-side CUBE ISLAND
+   D's Klassic Grill aesthetic: dark fluted panels,
+   illuminated serif logo on front face, LED strip,
+   lit bottle wall, pendant lights, trailing plants
+   ═══════════════════════════════════════════ */
+function buildBar(){
+  const g=new THREE.Group();scene.add(g);
+  const midX=(IX0+IX1)/2,midZ=(IZ0+IZ1)/2;
+  const inx0=IX0+CW,inx1=IX1-CW,inz0=IZ0+CW,inz1=IZ1-CW;
+  const backX0=IX0+GAP;
+
+  /* ── Counter ring ──
+     Front face (z+, IZ1) → D's logo + LED strip (faces dining room)
+     Back face (z-, IZ0) → dark fluted (staff entry gap at left)
+     Left face (x-, IX0) → dark fluted  Right face (x+, IX1) → dark fluted + TV screen
+  */
+  function barSeg(cx,cz,w,d,face){
+    // Carcass — emerald green with gold fluting
+    box(w,BARH,d,M.emeraldBar,cx,BARH/2,cz,g);
+    // Warm gold-veined marble top
+    box(w+.14,.09,d+.14,M.marble,cx,BARH+.05,cz,g);
+    // Bright brass top trim
+    box(w+.06,.04,d+.06,M.brass,cx,.98,cz,g);
+    // Bottom warm LED strip
+    box(w,.035,.04,M.warmLED,cx,.04,cz+(face==='front'?.04:face==='back'?-.04:0),g);
+
+    if(face==='front'){
+      // Logo panel centered on front face
+      const lw=Math.min(w*.82,1.55),lh=.5;
+      const logoPanel=new THREE.Mesh(new THREE.BoxGeometry(lw,lh,.04),M.barLogo);
+      logoPanel.position.set(cx,BARH*.52,cz+d/2+.022);g.add(logoPanel);
+      // LED display strip across bottom of front face
+      box(w-.1,.22,.04,M.barLED,cx,.18,cz+d/2+.022,g);
+      // Glow accent at foot of bar front
+      const gl=new THREE.PointLight(0xff8820,.45,4,2);gl.position.set(cx,.1,cz+d/2+.6);scene.add(gl);
+      nightAccents.push({light:gl,dayI:.45,nightI:.9});
+    }else if(face==='right'){
+      box(.04,BARH*.44,d*.7,M.tvA,cx+w/2+.022,BARH*.55,cz,g); // side TV for meals
+      const tvl=new THREE.PointLight(0x2266ff,.2,3);tvl.position.set(cx+w/2+.4,BARH*.6,cz);scene.add(tvl);
+      nightAccents.push({light:tvl,dayI:.2,nightI:.4});
+    }else{
+      box(w-.1,BARH*.68,.04,M.spark,cx,BARH*.4,cz+(face==='back'?-d/2-.022:face==='left'?0:0),g);
+    }
+  }
+
+  // Front segment (faces dining room, z+)
+  barSeg(midX,IZ1-CW/2,IX1-IX0,CW,'front');
+  // Back segment with staff entry gap
+  barSeg((backX0+IX1)/2,IZ0+CW/2,IX1-backX0,CW,'back');
+  // Left side
+  barSeg(IX0+CW/2,(IZ0+GAP+IZ1)/2,CW,IZ1-(IZ0+GAP),'left');
+  // Right side
+  barSeg(IX1-CW/2,midZ,CW,IZ1-IZ0,'right');
+
+  /* ── Bartender work zone inside island ── */
+  box(inx1-inx0,.82,.4,M.marble,(inx0+inx1)/2,.41,inz1-.2,g);
+  box(.4,.82,inz1-inz0-.4,M.steel,inx1-.2,.41,(inz0+inz1)/2,g);
+
+  /* ── Bottle wall against kitchen wall ── */
+  const backZ=KZ+.18;
+  box(2.62,1.54,.055,M.hex,midX,1.44,backZ,g);
+  [.85,1.38,1.91].forEach((y,ri)=>{
+    box(2.52,.044,.2,M.darkWood,midX,y,backZ+.1,g);
+    box(2.52,.03,.022,M.warmLED,midX,y+.04,backZ+.2,g);
+    const sl=new THREE.PointLight(0xffb56b,.55,4,2);sl.position.set(midX,y+.2,backZ+.5);scene.add(sl);
+    nightAccents.push({light:sl,dayI:.55,nightI:.95});
+    for(let b=0;b<12;b++){
+      const bx=IX0+.28+b*((IX1-IX0-.56)/11);
+      const col=[0xb87532,0x254d35,0xf2c76a,0x6e263c,0xd9d9d9,0x3a5c8a][(b+ri)%6];
+      cyl(.036,.046,.26,new THREE.MeshStandardMaterial({color:col,roughness:.22,metalness:.06,transparent:true,opacity:.88}),bx,y+.17,backZ+.16,g,10);
+      cyl(.017,.017,.1,M.steel,bx,y+.32,backZ+.16,g,8);
+    }
+  });
+  // Glass rack
+  box(2.52,.05,.06,M.ink,midX,2.5,backZ+.2,g);
+  for(let i=0;i<7;i++)for(let j=0;j<2;j++){
+    const gx=IX0+.62+i*((IX1-IX0-1.24)/6),gz=midZ-.28+j*.56;
+    cyl(.005,.005,.18,M.steel,gx,2.38,gz,null,6);
+    const bowl=new THREE.Mesh(new THREE.ConeGeometry(.065,.15,12),M.glass);bowl.position.set(gx,2.22,gz);scene.add(bowl);
+  }
+  // Trailing plants above bottle wall
+  for(let p=0;p<9;p++){
+    const px=IX0+.4+p*((IX1-IX0-.8)/8);
+    const pl=new THREE.Mesh(new THREE.IcosahedronGeometry(.17,0),M.greenV);pl.position.set(px,2.48,backZ+.28);pl.scale.y=1.2;scene.add(pl);
+    if(p%2===0){const v=new THREE.Mesh(new THREE.IcosahedronGeometry(.11,0),M.green);v.position.set(px+.12,2.35,backZ+.36);scene.add(v);}
+  }
+
+  /* ── Bar corner & perimeter plants ── */
+  function barPlant(bx,bz,potH,leafSz){
+    const potMat=new THREE.MeshStandardMaterial({color:0xc4a04a,roughness:.55,metalness:.35});
+    cyl(.13,.1,potH,potMat,bx,potH/2,bz,null,16);
+    cyl(.14,.14,.025,potMat,bx,potH,bz,null,16); // rim
+    const f1=new THREE.Mesh(new THREE.IcosahedronGeometry(leafSz,1),M.green);
+    f1.position.set(bx,potH+leafSz*.75,bz);f1.scale.y=1.3;f1.castShadow=true;scene.add(f1);
+    const f2=new THREE.Mesh(new THREE.IcosahedronGeometry(leafSz*.7,0),M.greenD);
+    f2.position.set(bx+leafSz*.4,potH+leafSz*1.2,bz-leafSz*.2);scene.add(f2);
+    const f3=new THREE.Mesh(new THREE.IcosahedronGeometry(leafSz*.55,0),M.greenV);
+    f3.position.set(bx-leafSz*.35,potH+leafSz*.9,bz+leafSz*.3);scene.add(f3);
+  }
+  // Four corners outside the bar counter
+  barPlant(IX0-.32, IZ0-.32, .52, .28);
+  barPlant(IX0-.32, IZ1+.32, .52, .28);
+  barPlant(IX1+.22, IZ0-.32, .46, .24);
+  barPlant(IX1+.22, IZ1+.28, .46, .24);
+  // Trailing vine cluster on the front face of bar (floor level)
+  for(let vi=0;vi<4;vi++){
+    const vx=IX0+.5+vi*((IX1-IX0-1)*.33);
+    const vine=new THREE.Mesh(new THREE.IcosahedronGeometry(.14,0),M.greenV);
+    vine.position.set(vx,.28,IZ1+.28);vine.scale.y=1.4;vine.castShadow=true;scene.add(vine);
+    if(vi%2===0){
+      const v2=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,0),M.green);
+      v2.position.set(vx+.14,.14,IZ1+.34);scene.add(v2);
+    }
+  }
+  // Tall statement plant at service entry corner
+  barPlant(IX0+GAP-.2, IZ0-.28, .72, .34);
+
+  /* ── Bar canopy / soffit (emerald underside matching bar) ── */
+  box(IX1-IX0+.65,.16,IZ1-IZ0+.65,M.emeraldBar,midX,2.48,midZ,g);
+  // Canopy edge LED strips — warm gold glow all around
+  [[IX1-IX0+.72,.042,.07,midX,2.38,IZ1+.4],
+   [IX1-IX0+.72,.042,.07,midX,2.38,IZ0-.4],
+   [.07,.042,IZ1-IZ0+.72,IX0-.42,2.38,midZ],
+   [.07,.042,IZ1-IZ0+.72,IX1+.42,2.38,midZ]].forEach(([w,h,d,x,y,z])=>box(w,h,d,M.warmLED,x,y,z,g));
+
+  /* ── Pendant lights above bar (4 dome pendants) ── */
+  [[IX0+.55,IZ0+.45],[IX1-.55,IZ0+.45],[IX0+.55,IZ1-.45],[IX1-.55,IZ1-.45]].forEach(p=>{
+    cyl(.006,.006,.56,M.ink,p[0],RH-.28,p[1],g,6);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.18,14,10,0,6.28,0,2.1),M.darkWood);
+    dome.position.set(p[0],RH-.84,p[1]);scene.add(dome);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M.glow);bulb.position.set(p[0],RH-.9,p[1]);scene.add(bulb);
+    const pl=new THREE.PointLight(0xffdca0,.6,5,2);pl.position.set(p[0],RH-.92,p[1]);scene.add(pl);
+    nightAccents.push({light:pl,dayI:.6,nightI:1.05});
+  });
+  // Centre pendant
+  cyl(.006,.006,.56,M.ink,midX,RH-.28,midZ,g,6);
+  const cd=new THREE.Mesh(new THREE.SphereGeometry(.18,14,10,0,6.28,0,2.1),M.darkWood);cd.position.set(midX,RH-.84,midZ);scene.add(cd);
+  const cb=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M.glow);cb.position.set(midX,RH-.9,midZ);scene.add(cb);
+  const cp=new THREE.PointLight(0xffdca0,.55,4.5,2);cp.position.set(midX,RH-.92,midZ);scene.add(cp);
+  nightAccents.push({light:cp,dayI:.55,nightI:1.0});
+
+  /* ── Hanging wine glasses ── */
+  buildHangingGlasses();
+
+  // Bar glow — warmer, brighter to complement emerald
+  const gl=new THREE.PointLight(0xffaa40,1.2,7,2);gl.position.set(midX,1.1,IZ1+.4);scene.add(gl);
+  nightAccents.push({light:gl,dayI:1.0,nightI:1.8});
+  const shG=new THREE.PointLight(0xffb56b,.7,5,2);shG.position.set(midX,1.7,backZ+.55);scene.add(shG);
+  nightAccents.push({light:shG,dayI:.7,nightI:1.2});
+
+  // Bartender
+  buildPerson(midX-.35,midZ-.18,0);
+
+  cyl(.13,.13,.03,M.cream,4.30,1.0,KZ+.28,g);cyl(.07,.07,.05,new THREE.MeshStandardMaterial({color:0xBFA177,roughness:.5}),4.30,1.04,KZ+.28,g);
+}
+
+/* ═══════════════════════════════════════════
+   TEAL VELVET BANQUETTE + GOLD LEAF PANELS
+   ═══════════════════════════════════════════ */
+function buildBanquette(wallX,z0,z1,side){
+  // side +1 = left wall (banquette on x=0, faces +x)
+  // side -1 = right wall (banquette on x=RW, faces -x)
+  const len=z1-z0,cz=(z0+z1)/2;
+  box(.12,.46,len,M.darkWood,wallX+side*.28,.23,cz);   // plinth
+  box(.62,.18,len,M.teal,wallX+side*.31,.55,cz);        // seat velvet
+  box(.66,.12,len,M.tealV,wallX+side*.34,.63,cz);       // seat cushion
+  box(.18,.68,len,M.teal,wallX+side*.50,.96,cz);        // backrest
+  box(.22,.07,len,M.darkWood,wallX+side*.52,1.34,cz);   // top rail
+  box(.06,.04,len,M.brass,wallX+side*.54,1.42,cz);      // brass top
+
+  /* Gold Art Deco leaf panels on wall */
+  const PW=.14,PR=.52,PC=.38,PD=.04;
+  const sp=.26;
+  const numP=Math.floor((len-.3)/sp);
+  const z0p=z0+.16;
+  for(let i=0;i<numP;i++){
+    const pz=z0p+i*sp;
+    const px=wallX+side*(PD*.5);
+    // Panel body
+    box(PD,PR,PW,M.gold,px,1.48+PR*.5,pz);
+    // Inner highlight
+    box(PD*.85,PR*.88,PW*.25,M.brass,px+side*.004,1.48+PR*.5,pz);
+    // Pointed top (4-sided pyramid = diamond)
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(PW*.5,PC,4),M.gold);
+    cone.position.set(px,1.48+PR+PC*.5,pz);cone.rotation.y=Math.PI/4;scene.add(cone);
+    const coneI=new THREE.Mesh(new THREE.ConeGeometry(PW*.16,PC*.75,4),M.brass);
+    coneI.position.set(px+side*.004,1.48+PR+PC*.5,pz);coneI.rotation.y=Math.PI/4;scene.add(coneI);
+  }
+  // Warm glow from leaf zone
+  const g=new THREE.PointLight(0xffce70,.32,4,2);g.position.set(wallX+side*.45,2.3,cz);scene.add(g);
+  nightAccents.push({light:g,dayI:.32,nightI:.72});
+}
+
+/* ═══════════════════════════════════════════
+   DINING TABLES — white marble + teal chairs
+   ═══════════════════════════════════════════ */
+function buildDiningTables(){
+  // Left wall tables
+  [4.8,6.25,7.7,9.15,10.6,11.75].forEach(z=>{
+    marbleTable(1.02,z);
+    diningChair(1.62,z,-Math.PI/2,M.tealV);
+  });
+  // Right wall tables
+  [8.55,9.8,11.05,12.05].forEach(z=>{
+    marbleTable(6.3,z);
+    diningChair(5.72,z,Math.PI/2,M.tealV);
+  });
+  // Banquette end dividers
+  [[.26,4.05],[.26,12.2],[6.94,8.05],[6.94,12.35]].forEach(p=>{
+    box(.52,.9,.06,M.darkWood,p[0],.45,p[1]);
+    box(.42,.34,.04,M.warmLED,p[0],.76,p[1]);
+  });
+  // Centre walkway accent
+  box(2.3,.012,6.6,M.warmLED,3.58,.006,9.2);
+}
+function marbleTable(x,z){
+  cyl(.34,.34,.06,M.marble,x,.76,z,null,28);
+  cyl(.048,.048,.72,M.steel,x,.36,z,null,14);
+  cyl(.28,.28,.04,M.steel,x,.02,z,null,22);
+  // place setting
+  cyl(.11,.11,.02,M.cream,x+.2,.79,z,null,16);cyl(.11,.11,.02,M.cream,x-.2,.79,z,null,16);
+}
+function diningChair(x,z,rotY,mat){
+  const g=new THREE.Group();
+  box(.44,.06,.44,mat,0,.48,0,g);box(.44,.5,.06,mat,0,.75,-.19,g);
+  [[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]].forEach(p=>cyl(.022,.022,.46,M.steel,p[0],.23,p[1],g,8));
+  g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+}
+
+/* ═══════════════════════════════════════════
+   DJ WALL — full Art Deco feature wall
+   Floor-to-ceiling diamond-grid backdrop,
+   illuminated logo centrepiece, cove lighting
+   ═══════════════════════════════════════════ */
+function buildDJWall(){
+  const DJZ=7.05,lenZ=3.4;
+  const wallX=RW-.03;
+
+  /* ── Full-height backdrop panel ── */
+  box(.06,RH,lenZ,M.djWallFeat,wallX,RH/2,DJZ);
+
+  /* ── Brass border frame around backdrop ── */
+  box(.05,.055,lenZ+.12,M.brass,wallX-.01,RH-.03,DJZ);   // top rail
+  box(.05,.055,lenZ+.12,M.brass,wallX-.01,.03,DJZ);       // bottom rail
+  box(.05,RH,.055,M.brass,wallX-.01,RH/2,DJZ-lenZ/2-.01);// left pillar
+  box(.05,RH,.055,M.brass,wallX-.01,RH/2,DJZ+lenZ/2+.01);// right pillar
+
+  /* ── Cove LED strips top & bottom ── */
+  box(.042,.032,lenZ+.22,M.warmLED,wallX-.04,RH-.04,DJZ);
+  box(.042,.032,lenZ+.22,M.warmLED,wallX-.04,.05,DJZ);
+
+  /* ── Illuminated D's Klassic Grill logo centrepiece ── */
+  const logoM=new THREE.MeshStandardMaterial({
+    map:texBarLogo(),emissive:0xffffff,emissiveMap:texBarLogo(),emissiveIntensity:1.05,roughness:.28});
+  const logP=new THREE.Mesh(new THREE.BoxGeometry(.055,1.05,2.1),logoM);
+  logP.position.set(wallX-.02,1.68,DJZ);scene.add(logP);
+
+  /* ── Warm halo behind logo ── */
+  const logoGlow=new THREE.PointLight(0xffe4a0,.75,4.5,2);
+  logoGlow.position.set(wallX-.6,1.7,DJZ);scene.add(logoGlow);
+  nightAccents.push({light:logoGlow,dayI:.75,nightI:1.5});
+
+  /* ── Accent spotlights top-firing downward on wall ── */
+  [[DJZ-1.1],[DJZ],[DJZ+1.1]].forEach(([sz])=>{
+    const spot=new THREE.SpotLight(0xffce7a,.55,5,Math.PI/5,.4,2);
+    spot.position.set(wallX-.08,RH+.04,sz);
+    spot.target.position.set(wallX-.1,0,sz);
+    scene.add(spot);scene.add(spot.target);
+    nightAccents.push({light:spot,dayI:.55,nightI:1.1});
+  });
+
+  /* ── Vertical gold inlay lines on face ── */
+  [-lenZ*.32,-lenZ*.08,lenZ*.08,lenZ*.32].forEach(oz=>{
+    box(.044,RH*.72,.025,M.brass,wallX-.022,RH*.42,DJZ+oz);
+  });
+
+  /* ── Floor uplighter strips either side of wall ── */
+  box(.055,.06,lenZ*.8,M.warmLED,wallX-.05,.03,DJZ);
+  const floorGlow=new THREE.PointLight(0xffaa30,.55,3.5,2);
+  floorGlow.position.set(wallX-.4,.12,DJZ);scene.add(floorGlow);
+  nightAccents.push({light:floorGlow,dayI:.55,nightI:1.1});
+
+  /* ── DJ console ── */
+  const deck=new THREE.Group();scene.add(deck);
+  box(1.65,.72,.44,M.ink,0,.36,0,deck);
+  box(1.52,.09,.34,M.marble,0,.78,0,deck);
+  box(1.52,.36,.035,M.spark,0,.46,.235,deck);
+  box(.50,.05,.28,M.steel,-.38,.86,.02,deck);
+  cyl(.16,.16,.035,M.ink,.28,.86,.02,deck,28);cyl(.16,.16,.035,M.ink,.58,.86,.02,deck,28);
+  box(.42,.30,.035,M.tvB,-.72,1.08,.02,deck);
+  deck.position.set(6.72,0,7.05);deck.rotation.y=-Math.PI/2;
+
+  /* ── DJ glow ── */
+  const djGlow=new THREE.PointLight(0xffc880,1.1,5.5);djGlow.position.set(RW-1.1,1.8,DJZ);scene.add(djGlow);
+  nightAccents.push({light:djGlow,dayI:1.1,nightI:2.2});
+
+  buildPerson(6.42,7.05,-Math.PI/2);
+}
+
+/* ═══════════════════════════════════════════
+   HANGING WINE GLASSES — suspended from bar canopy
+   Upside-down: foot at top, bowl opening downward
+   ═══════════════════════════════════════════ */
+function buildHangingGlasses(){
+  // Canopy underside is at y = 2.48 - 0.08 = ~2.40
+  const rackY = 2.42;
+  // Two brass rack rails running front-to-back inside the bar footprint
+  const railX1 = IX0 + (IX1-IX0)*.28;
+  const railX2 = IX0 + (IX1-IX0)*.72;
+  const railZ0 = IZ0 + .28, railZ1 = IZ1 - .28;
+  const railLen = railZ1 - railZ0;
+  const rackMat = M.brass;
+  box(.022, .025, railLen, rackMat, railX1, rackY - .012, (railZ0+railZ1)/2);
+  box(.022, .025, railLen, rackMat, railX2, rackY - .012, (railZ0+railZ1)/2);
+
+  // Number of glasses per rail
+  const nGlasses = 5;
+  const glassMat = new THREE.MeshStandardMaterial({color:0xd4f0ee,roughness:.04,metalness:.02,transparent:true,opacity:.52,envMapIntensity:1.0});
+  const stemMat  = new THREE.MeshStandardMaterial({color:0xe8f8f6,roughness:.06,metalness:.0,transparent:true,opacity:.48});
+
+  [railX1, railX2].forEach(rx => {
+    for(let i=0;i<nGlasses;i++){
+      const gz = railZ0 + .18 + i * (railLen - .36) / (nGlasses - 1);
+      // Hanging pin from rail down to foot
+      cyl(.003,.003,.06, rackMat, rx, rackY-.04, gz, null, 6);
+      // Foot disk (top of upside-down glass)
+      cyl(.065,.065,.012, glassMat, rx, rackY-.07, gz, null, 20);
+      // Stem going downward
+      cyl(.006,.006,.18, stemMat, rx, rackY-.17, gz, null, 8);
+      // Bowl — widens as it goes down (upside-down: CylinderGeometry(bottomR, topR, h))
+      // When upside-down: top of mesh = small opening end, bottom = wide rim
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.03,.095,.15,20), glassMat);
+      bowl.position.set(rx, rackY-.34, gz);
+      bowl.castShadow=true;
+      scene.add(bowl);
+      // Rim ring
+      cyl(.096,.096,.01, rackMat, rx, rackY-.415, gz, null, 20);
+    }
+  });
+}
+
+/* Animated TV screens — right wall flanking DJ zone */
+function buildTVScreens(){
+  [[5.2,M.tvA],[9.1,M.tvB]].forEach(([z,mat])=>{
+    const g=new THREE.Group();scene.add(g);
+    box(.09,.84,1.48,M.blackGl,0,0,0,g);
+    const scr=new THREE.Mesh(new THREE.BoxGeometry(.04,.76,1.38),mat);scr.position.set(-.02,0,0);g.add(scr);
+    box(.08,.26,.04,M.steel,0,-.46,0,g);
+    box(.08,.018,1.2,M.warmLED,-.05,-.42,0,g);
+    g.position.set(RW-.055,1.7,z);g.rotation.y=-Math.PI/2;
+    const tl=new THREE.PointLight(0x2255ff,.2,3);tl.position.set(RW-.5,1.7,z);scene.add(tl);
+    nightAccents.push({light:tl,dayI:.2,nightI:.42});
+  });
+}
+
+/* ═══ PLANTERS ═══ */
+function buildPlanters(){
+  function planter(x,z,h){
+    cyl(.22,.16,h,new THREE.MeshStandardMaterial({color:0xBFA177,roughness:.5}),x,h/2,z,null,16);
+    const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,0),M.green);f.position.set(x,h+.28,z);f.scale.y=1.35;f.castShadow=true;scene.add(f);
+    const f2=new THREE.Mesh(new THREE.IcosahedronGeometry(.24,0),M.greenD);f2.position.set(x+.12,h+.55,z-.05);scene.add(f2);
+  }
+  planter(.55,3.2,.55);planter(6.75,3.25,.6);planter(.5,12.4,.55);planter(6.75,12.4,.6);
+}
+
+/* ═══ PENDANT LIGHTS ═══ */
+function buildPendants(){
+  function pendant(x,z,lit){
+    const g=new THREE.Group();
+    cyl(.006,.006,.55,M.ink,0,RH-.27,0,g,6);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10,0,6.28,0,1.9),M.rattan);dome.position.y=RH-.55;g.add(dome);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),M.glow);bulb.position.y=RH-.6;g.add(bulb);
+    g.position.set(x,0,z);scene.add(g);
+    if(lit){const pl=new THREE.PointLight(0xffdca0,.55,7,2);pl.position.set(x,RH-.62,z);scene.add(pl);nightAccents.push({light:pl,dayI:.55,nightI:.95});}
+  }
+  pendant(1.15,5.0,true);pendant(1.15,8.6,false);pendant(3.25,8.4,true);pendant(3.25,11.0,false);pendant(5.85,8.6,true);pendant(5.85,11.3,false);
+}
+
+function buildPerson(x,z,rotY){
+  const g=new THREE.Group();
+  cyl(.10,.13,.86,M.trouser,-.10,.43,0,g,10);cyl(.10,.13,.86,M.trouser,.10,.43,0,g,10);
+  box(.42,.5,.24,M.apron,0,1.06,0,g);box(.46,.16,.26,M.cream,0,1.34,0,g);
+  cyl(.07,.07,.42,M.cream,-.27,1.08,0,g,8);cyl(.07,.07,.42,M.cream,.27,1.08,0,g,8);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),M.skin);head.position.y=1.55;g.add(head);
+  g.position.set(x,0,z);g.rotation.y=rotY;g.traverse(o=>{o.castShadow=true;});scene.add(g);
+}
+
+/* ═══ WALL ART ═══ */
+function buildArt(){
+  [[.12,1.95,6.0,Math.PI/2,.9,.7],[.12,1.95,9.2,Math.PI/2,.9,.7]].forEach(([x,y,z,ry,w,h])=>{
+    const g=new THREE.Group();
+    box(w,h,.04,M.brass,0,0,0,g);
+    const inner=new THREE.Mesh(new THREE.BoxGeometry(w-.1,h-.1,.03),M.ankara);inner.position.z=.02;g.add(inner);
+    g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);
+  });
+}
+
+/* ═══ LABELS ═══ */
+function buildLabels(){
+  labelGroup=new THREE.Group();scene.add(labelGroup);
+  lbl("D's KLASSIC GRILL BAR",(IX0+IX1)/2,2.52,(IZ0+IZ1)/2,'#D6A84F');
+  lbl('ATTENDANT INSIDE',(IX0+IX1)/2,1.92,IZ0+.18,'#D6A84F');
+  lbl('KITCHEN PASS',5.35,1.98,KZ+.04,'#D6A84F');
+  lbl('SERVICE DOOR',6.58,2.42,2.14,'#6EC6B0');
+  lbl('DJ FEATURE WALL',6.55,2.4,7.05,'#D6A84F');
+  lbl('TEAL BANQUETTE SEATING',3.4,2.55,10.2,'#6EC6B0');
+  lbl('CLEAR WALKWAY',3.58,1.88,9.2,'#D6A84F');
+  lbl('ENTRANCE',6.1,2.48,12.4,'#D6A84F');
+}
+
+/* ═══════════ LIGHTS ═══════════ */
+function buildLights(){
+  ambLight=new THREE.AmbientLight(0xffffff,.38);scene.add(ambLight);
+  hemiLight=new THREE.HemisphereLight(0xfff0d8,0x221a10,.55);scene.add(hemiLight);
+  dirLight=new THREE.DirectionalLight(0xffe8c0,.65);
+  dirLight.position.set(3,9,16);dirLight.castShadow=true;
+  dirLight.shadow.mapSize.set(2048,2048);
+  dirLight.shadow.camera.left=-3;dirLight.shadow.camera.right=RW+3;
+  dirLight.shadow.camera.top=RD+2;dirLight.shadow.camera.bottom=-3;
+  dirLight.shadow.camera.near=1;dirLight.shadow.camera.far=44;
+  dirLight.shadow.bias=-.0006;
+  scene.add(dirLight);scene.add(dirLight.target);dirLight.target.position.set(3.6,0,6);
+  frontLight=new THREE.DirectionalLight(0xcfe6ec,.28);frontLight.position.set(3.6,2,18);scene.add(frontLight);
+}
+
+/* ═══ DAY / NIGHT ═══ */
+const DAY ={aI:.38,hI:.55,dI:.65,dC:0xffe8c0,fI:.28,bg:0x0c1116,fn:28,ff:50,exp:1.06};
+const NIGHT={aI:.05,hI:.1,dI:.03,dC:0x6677aa,fI:.03,bg:0x030410,fn:14,ff:34,exp:.68};
+function applyMode(m){
+  ambLight.intensity=m.aI;hemiLight.intensity=m.hI;dirLight.intensity=m.dI;dirLight.color.set(m.dC);frontLight.intensity=m.fI;
+  scene.background.set(m.bg);scene.fog.color.set(m.bg);scene.fog.near=m.fn;scene.fog.far=m.ff;
+  renderer.toneMappingExposure=m.exp;
+  nightAccents.forEach(({light,dayI,nightI})=>{light.intensity=isNightMode?nightI:dayI;});
+}
+document.getElementById('nightBtn').onclick=function(){
+  isNightMode=!isNightMode;applyMode(isNightMode?NIGHT:DAY);
+  this.textContent=isNightMode?'☀️ Day':'🌙 Night';this.classList.toggle('night',isNightMode);this.classList.toggle('off',!isNightMode);
+};
+
+/* ═══ MUSIC ═══ */
+function startMusic(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  masterGain=audioCtx.createGain();masterGain.gain.value=.2;masterGain.connect(audioCtx.destination);
+  const rev=audioCtx.createDelay(1.8);const rg=audioCtx.createGain();rg.gain.value=.28;
+  rev.delayTime.value=.22;rev.connect(rg);rg.connect(masterGain);rev.connect(rev);
+  [[82.4,'sine',.18],[98,'sine',.12],[123.5,'sine',.1],[164.8,'sine',.08],[196,'triangle',.06],[247,'sine',.04,3]].forEach(([f,t,g,d=0])=>{
+    const o=audioCtx.createOscillator(),gn=audioCtx.createGain();
+    o.type=t;o.frequency.value=f;o.detune.value=d;gn.gain.value=g;
+    o.connect(gn);gn.connect(masterGain);gn.connect(rev);o.start();musicNodes.push(o,gn);
+  });
+  const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+  const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.1;
+  const ns=audioCtx.createBufferSource();ns.buffer=buf;ns.loop=true;
+  const nf=audioCtx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=800;nf.Q.value=.4;
+  const ng=audioCtx.createGain();ng.gain.value=.02;
+  ns.connect(nf);nf.connect(ng);ng.connect(masterGain);ns.start();musicNodes.push(ns);
+}
+function stopMusic(){
+  if(masterGain){masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.5);
+    setTimeout(()=>{musicNodes.forEach(n=>{try{n.stop&&n.stop();n.disconnect&&n.disconnect();}catch(e){}});musicNodes.length=0;masterGain=null;},700);}
+}
+document.getElementById('musicBtn').onclick=function(){
+  musicPlaying=!musicPlaying;
+  if(musicPlaying){startMusic();this.textContent='🎵 ON';this.classList.remove('off');}
+  else{stopMusic();this.textContent='🎵 Ambience';this.classList.add('off');}
+};
+
+/* ═══ MINIMAP ═══ */
+function initMinimap(){mmCtx=document.getElementById('minimapCanvas').getContext('2d');}
+function drawMinimap(){
+  if(!mmCtx)return;
+  const MW=188,MH=128,pad=11;
+  const sx=(MW-pad*2)/RW,sz=(MH-pad*2-10)/RD;
+  const tx=x=>pad+x*sx,tz=z=>pad+(RD-z)*sz;
+  mmCtx.clearRect(0,0,MW,MH);
+  mmCtx.fillStyle='rgba(8,12,20,.95)';mmCtx.fillRect(0,0,MW,MH);
+  mmCtx.fillStyle='rgba(96,104,112,.38)';mmCtx.fillRect(tx(0),tz(RD),RW*sx,RD*sz);
+  mmCtx.strokeStyle='rgba(240,228,196,.48)';mmCtx.lineWidth=1.5;mmCtx.strokeRect(tx(0),tz(RD),RW*sx,RD*sz);
+  // kitchen wall
+  mmCtx.strokeStyle='rgba(180,165,140,.3)';mmCtx.lineWidth=1;mmCtx.setLineDash([3,2]);
+  mmCtx.beginPath();mmCtx.moveTo(tx(0),tz(KZ));mmCtx.lineTo(tx(RW),tz(KZ));mmCtx.stroke();mmCtx.setLineDash([]);
+  // bar island
+  mmCtx.fillStyle='rgba(12,8,6,.85)';mmCtx.fillRect(tx(IX0),tz(IZ1),(IX1-IX0)*sx,(IZ1-IZ0)*sz);
+  mmCtx.strokeStyle='rgba(214,168,79,.65)';mmCtx.lineWidth=1;mmCtx.strokeRect(tx(IX0),tz(IZ1),(IX1-IX0)*sx,(IZ1-IZ0)*sz);
+  // left seating
+  mmCtx.fillStyle='rgba(23,122,108,.5)';mmCtx.fillRect(tx(0),tz(12.2),1.0*sx,8.15*sz);
+  // right seating
+  mmCtx.fillStyle='rgba(23,122,108,.5)';mmCtx.fillRect(tx(6.2),tz(12.35),.9*sx,4.3*sz);
+  // DJ zone
+  mmCtx.fillStyle='rgba(120,75,25,.48)';mmCtx.fillRect(tx(6.7),tz(8.4),.5*sx,2.7*sz);
+  // TV screens
+  mmCtx.fillStyle='rgba(0,220,255,.6)';mmCtx.fillRect(tx(6.9),tz(5.6),.15*sx,.5*sz);mmCtx.fillRect(tx(6.9),tz(9.5),.15*sx,.5*sz);
+  // player
+  const pcx=tx(camPos.x),pcz=tz(camPos.z);
+  const fw=new THREE.Vector3().subVectors(camTarget,camPos).normalize();
+  const ang=Math.atan2(fw.x,-fw.z);
+  mmCtx.save();mmCtx.translate(pcx,pcz);mmCtx.rotate(ang);
+  mmCtx.fillStyle='rgba(214,168,79,.22)';mmCtx.beginPath();mmCtx.moveTo(0,0);mmCtx.lineTo(-5,13);mmCtx.lineTo(5,13);mmCtx.closePath();mmCtx.fill();
+  mmCtx.restore();
+  mmCtx.fillStyle='#D6A84F';mmCtx.shadowColor='#D6A84F';mmCtx.shadowBlur=5;
+  mmCtx.beginPath();mmCtx.arc(pcx,pcz,3.2,0,Math.PI*2);mmCtx.fill();mmCtx.shadowBlur=0;
+  mmCtx.fillStyle='rgba(255,255,255,.28)';mmCtx.font='8px sans-serif';mmCtx.textAlign='right';mmCtx.fillText('MAP',MW-4,MH-3);
+}
+
+/* ═══ VR ═══ */
+function initVR(){
+  document.getElementById('vrBtn').onclick=async function(){
+    if(!vrActive){
+      if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+        try{const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){alert('Gyroscope permission denied.');return;}}catch(e){return;}
+      }
+      vrActive=true;vrBase=null;
+      window.addEventListener('deviceorientation',onGyr);
+      document.getElementById('vr-overlay').classList.add('active');
+      this.textContent='🥽 Exit VR';this.classList.add('vron');this.classList.remove('off');
+      try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}catch(e){}
+    }else{
+      vrActive=false;window.removeEventListener('deviceorientation',onGyr);
+      document.getElementById('vr-overlay').classList.remove('active');
+      this.textContent='🥽 VR Walk';this.classList.remove('vron');this.classList.add('off');
+      try{document.exitFullscreen&&document.exitFullscreen();}catch(e){}
+    }
+  };
+  const zone=document.getElementById('joystick-zone'),knob=document.getElementById('joystick-knob');
+  zone.addEventListener('touchstart',e=>{e.preventDefault();joystickActive=true;updateJ(e);},{passive:false});
+  zone.addEventListener('touchmove',e=>{e.preventDefault();updateJ(e);},{passive:false});
+  zone.addEventListener('touchend',()=>{joystickActive=false;joyDX=joyDY=0;knob.style.transform='translate(0,0)';});
+  function updateJ(e){
+    const r=zone.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const tx2=e.touches[0].clientX-cx,ty=e.touches[0].clientY-cy;
+    const dist=Math.sqrt(tx2*tx2+ty*ty),lim=62;
+    joyDX=dist>lim?tx2/dist*lim:tx2;joyDY=dist>lim?ty/dist*lim:ty;
+    knob.style.transform=`translate(${joyDX}px,${joyDY}px)`;
+  }
+}
+function onGyr(e){gyroAlpha=e.alpha||0;gyroBeta=e.beta||0;gyroGamma=e.gamma||0;if(vrBase===null)vrBase=gyroAlpha;}
+function applyVR(){
+  if(!vrActive)return;
+  const beta=THREE.MathUtils.degToRad(gyroBeta);
+  const gamma=THREE.MathUtils.degToRad(gyroGamma);
+  const alpha=THREE.MathUtils.degToRad(((gyroAlpha||0)-(vrBase||0)+360)%360);
+  const euler=new THREE.Euler(-beta+Math.PI/2,-alpha,gamma,'YXZ');
+  const dir=new THREE.Vector3(0,0,-1).applyEuler(euler);
+  camTarget.copy(camPos).addScaledVector(dir,3.0);
+}
+function applyJoystick(dt){
+  if(!vrActive||!joystickActive)return;
+  const f=new THREE.Vector3().subVectors(camTarget,camPos);f.y=0;if(f.lengthSq()<1e-5)return;f.normalize();
+  const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();
+  const mv=f.clone().multiplyScalar(-joyDY/75).addScaledVector(r,joyDX/75);
+  if(mv.lengthSq()>.0001){mv.normalize().multiplyScalar(3.2*dt);camPos.add(mv);camTarget.add(mv);anim=null;}
+}
+
+/* ═══ VIEWS ═══ */
+const ICX=(IX0+IX1)/2,ICZ=(IZ0+IZ1)/2;
+const views=[
+  {name:'Overview',       icon:'◳',p:[.65,2.72,12.2],t:[5.0,.32,5.2]},
+  {name:"D's Bar front",  icon:'★',p:[3.5,1.62,7.2], t:[ICX,1.15,ICZ]},
+  {name:'Inside the bar', icon:'◉',p:[5.45,1.62,4.45],t:[4.8,1.18,9.2]},
+  {name:'Bottle wall',    icon:'🍾',p:[5.0,1.7,3.2],  t:[ICX,1.5,KZ+.2]},
+  {name:'Animated TVs',   icon:'📺',p:[4.2,1.65,7.2], t:[7.0,1.72,7.2]},
+  {name:'DJ Feature Wall',  icon:'♫',p:[4.65,1.62,8.25],t:[6.72,1.35,7.05]},
+  {name:'Wine glass rack',  icon:'🍷',p:[4.4,2.3,4.8],  t:[ICX,2.25,ICZ]},
+  {name:'Left seating',   icon:'🪑',p:[2.5,1.62,10.5],t:[.3,1.0,10.5]},
+  {name:'Dining room',    icon:'▦',p:[5.7,1.62,11.0], t:[2.6,.95,5.2]},
+  {name:'Entrance',       icon:'▥',p:[6.2,1.66,12.45],t:[5.1,1.10,4.4]},
+];
+function applyView(v,instant){
+  const p=new THREE.Vector3().fromArray(v.p),t=new THREE.Vector3().fromArray(v.t);
+  if(instant){camPos.copy(p);camTarget.copy(t);return;}
+  anim={fp:camPos.clone(),ft:camTarget.clone(),tp:p,tt:t,k:0};
+}
+function buildViewButtons(){
+  const host=document.getElementById('views');
+  views.forEach((v,i)=>{
+    const b=document.createElement('button');b.className='vbtn'+(i===0?' active':'');
+    b.innerHTML='<span>'+v.icon+'</span>'+v.name;
+    b.onclick=()=>{document.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');applyView(v,false);};
+    host.appendChild(b);
+  });
+}
+
+/* ═══ CONTROLS ═══ */
+function initControls(){
+  const el=renderer.domElement;
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{if(vrActive)return;drag={x:e.clientX,y:e.clientY,btn:e.button,shift:e.shiftKey};el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointerup',()=>drag=null);
+  el.addEventListener('pointermove',e=>{
+    if(!drag||vrActive)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;anim=null;
+    if(drag.btn===2||drag.shift){
+      const f=new THREE.Vector3().subVectors(camTarget,camPos).normalize();
+      const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();
+      const u=new THREE.Vector3().crossVectors(r,f).normalize();
+      const s=camPos.distanceTo(camTarget)*.0016;
+      const mv=r.multiplyScalar(-dx*s).add(u.multiplyScalar(dy*s));
+      camPos.add(mv);camTarget.add(mv);
+    }else{
+      const off=new THREE.Vector3().subVectors(camPos,camTarget),rad=off.length();
+      let th=Math.atan2(off.x,off.z),ph=Math.acos(THREE.MathUtils.clamp(off.y/rad,-1,1));
+      th-=dx*.006;ph=THREE.MathUtils.clamp(ph-dy*.006,.15,1.5);
+      off.set(rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),rad*Math.sin(ph)*Math.cos(th));
+      camPos.copy(camTarget).add(off);
+    }
+  });
+  el.addEventListener('wheel',e=>{e.preventDefault();anim=null;const off=new THREE.Vector3().subVectors(camPos,camTarget);off.setLength(THREE.MathUtils.clamp(off.length()*(1+e.deltaY*.0011),.8,28));camPos.copy(camTarget).add(off);},{passive:false});
+  window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+  window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+}
+function walk(dt){
+  const f=new THREE.Vector3().subVectors(camTarget,camPos);f.y=0;if(f.lengthSq()<1e-5)return;f.normalize();
+  const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize(),mv=new THREE.Vector3();
+  if(keys['w']||keys['arrowup'])mv.add(f);if(keys['s']||keys['arrowdown'])mv.sub(f);
+  if(keys['d']||keys['arrowright'])mv.add(r);if(keys['a']||keys['arrowleft'])mv.sub(r);
+  if(mv.lengthSq()>0){mv.normalize().multiplyScalar(3.2*dt);camPos.add(mv);camTarget.add(mv);anim=null;}
+}
+document.getElementById('labelBtn').onclick=function(){
+  labelGroup.visible=!labelGroup.visible;this.textContent=labelGroup.visible?'🏷 Labels: ON':'🏷 Labels';this.classList.toggle('off',!labelGroup.visible);
+};
+
+/* ═══════════ INIT ═══════════ */
+function init(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1116);scene.fog=new THREE.Fog(0x0c1116,28,50);
+  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.05,200);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.06;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  document.getElementById('app').appendChild(renderer.domElement);
+  clock=new THREE.Clock();
+  buildMaterials();
+  buildShell();
+  buildBackOfHouse();
+  buildBar();
+  // Left wall seating
+  buildBanquette(0,4.05,12.2,1);
+  // Right wall seating (two sections around DJ zone)
+  buildBanquette(RW,8.05,12.35,-1);
+  buildDiningTables();
+  buildDJWall();
+  buildTVScreens();
+  buildPlanters();
+  buildPendants();
+  buildArt();
+  buildLabels();
+  buildLights();
+  buildViewButtons();
+  initControls();
+  initMinimap();
+  initVR();
+  applyView(views[0],true);
+  applyMode(DAY);
+  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+  document.getElementById('panelToggle').onclick=()=>document.getElementById('panel').classList.toggle('hidden');
+  document.getElementById('loader').style.display='none';
+  animate();
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05),elapsed=clock.elapsedTime;
+  if(anim){
+    anim.k=Math.min(anim.k+dt/1.3,1);const e=anim.k<.5?2*anim.k*anim.k:1-Math.pow(-2*anim.k+2,2)/2;
+    camPos.lerpVectors(anim.fp,anim.tp,e);camTarget.lerpVectors(anim.ft,anim.tt,e);if(anim.k>=1)anim=null;
+  }else{walk(dt);if(vrActive){applyVR();applyJoystick(dt);}}
+  camPos.x=THREE.MathUtils.clamp(camPos.x,-1.5,RW+1.5);
+  camPos.z=THREE.MathUtils.clamp(camPos.z,-1.5,RD+2.0);
+  camPos.y=THREE.MathUtils.clamp(camPos.y,.3,6.5);
+  drawBarLED(elapsed);drawTV(0,elapsed);drawTV(1,elapsed);drawMinimap();
+  camera.position.copy(camPos);camera.lookAt(camTarget);renderer.render(scene,camera);
+}
+init();
+</script>
+</body>
+</html>
